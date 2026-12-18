@@ -1,0 +1,91 @@
+@keyframes toastSlideIn {
+    from {
+        opacity: 0;
+        transform: translate3d(16px, -8px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.app-toast {
+    position: fixed;
+    top: 4.85rem;
+    right: 1.5rem;
+    z-index: 60;
+    width: min(360px, calc(100vw - 2rem));
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.7rem;
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+    animation: toastSlideIn 0.22s ease-out;
+
+    &__icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 0.45rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+
+    &--success &__icon {
+        background: #ffffff;
+        color: #0a0a0a;
+    }
+
+    &--error &__icon {
+        background: #1c1c1c;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+    }
+
+    &__body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__title {
+        display: block;
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        color: var(--text-muted);
+        margin-bottom: 0.15rem;
+    }
+
+    &__msg {
+        font-size: 0.84rem;
+        font-weight: 500;
+        color: #ffffff;
+        line-height: 1.4;
+    }
+
+    &__close {
+        width: 26px;
+        height: 26px;
+        border-radius: 0.35rem;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: all 0.15s ease;
+
+        &:hover {
+            color: #ffffff;
+            background: #1b1b1b;
+            border-color: var(--border-subtle);
+        }
+    }
+}

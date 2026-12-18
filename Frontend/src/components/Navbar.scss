@@ -1,0 +1,195 @@
+.top-nav {
+    width: 100%;
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(10, 10, 10, 0.94);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+
+    &__inner {
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0.85rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    &__left {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+    }
+
+    &__brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        text-decoration: none;
+        color: #ffffff;
+        flex-shrink: 0;
+    }
+
+    &__logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 0.55rem;
+        background: #111111;
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    &__logo-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+    }
+
+    &__brand-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+    }
+
+    &__title-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    &__title {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 0.96rem;
+        letter-spacing: 0.04em;
+        color: #ffffff;
+    }
+
+    &__badge {
+        font-size: 0.62rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 0.1rem 0.42rem;
+        border-radius: 0.25rem;
+        background: #1a1a1a;
+        color: #a1a1aa;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    &__subtitle {
+        font-size: 0.6rem;
+        font-weight: 600;
+        letter-spacing: 0.09em;
+        color: var(--text-muted);
+    }
+
+    &__right {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+    }
+
+    &__back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.48rem 0.85rem;
+        border-radius: 0.45rem;
+        border: 1px solid var(--border-subtle);
+        background: #141414;
+        color: #ffffff;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.16s ease;
+
+        &:hover {
+            background: #1c1c1c;
+            border-color: var(--border-strong);
+        }
+    }
+
+    &__user {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.28rem 0.75rem 0.28rem 0.32rem;
+        border-radius: 999px;
+        background: #141414;
+        border: 1px solid var(--border-subtle);
+        text-decoration: none;
+        transition: border-color 0.16s ease, background-color 0.16s ease;
+
+        &:hover {
+            background: #1c1c1c;
+            border-color: var(--border-strong);
+        }
+    }
+
+    &__avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #ffffff;
+        color: #0a0a0a;
+        font-size: 0.72rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-transform: uppercase;
+    }
+
+    &__username {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        max-width: 140px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__logout {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.48rem 0.95rem;
+        border-radius: 0.45rem;
+        border: 1px solid #ffffff;
+        background: #ffffff;
+        color: #0a0a0a;
+        font-family: var(--font-sans);
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.16s ease;
+
+        &:hover {
+            background: #e5e5e5;
+        }
+    }
+}
+
+@media (max-width: 640px) {
+    .top-nav {
+        &__inner {
+            padding: 0.75rem 1rem;
+        }
+
+        &__subtitle,
+        &__username {
+            display: none;
+        }
+    }
+}
