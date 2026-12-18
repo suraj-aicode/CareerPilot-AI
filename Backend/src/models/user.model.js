@@ -31,7 +31,8 @@ const userSchema = new mongoose.Schema({
     phone: {
         type: String,
         default: "",
-        trim: true
+        trim: true,
+        unique: [ true, "Account already exists with this phone number" ]
     },
 
     location: {
