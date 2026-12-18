@@ -3,6 +3,10 @@ const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
 const tokenBlacklistModel = require("../models/blacklist.model")
 
+function escapeRegex(value = "") {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+
 function getCookieOptions() {
     const isProduction = process.env.NODE_ENV === "production"
     return {
@@ -42,19 +46,25 @@ async function registerUserController(req, res) {
             })
         }
 
+        const normalizedUsername = String(username).trim()
         const normalizedEmail = String(email).trim().toLowerCase()
-        const isUserAlreadyExists = await userModel.findOne({ email: normalizedEmail })
+        const isUserAlreadyExists = await userModel.findOne({
+            $or: [
+                { username: new RegExp(`^${escapeRegex(normalizedUsername)}$`, "i") },
+                { email: normalizedEmail }
+            ]
+        })
 
         if (isUserAlreadyExists) {
             return res.status(400).json({
-                message: "Account already exists with this email address"
+                message: "Account already exists with this email address or username"
             })
         }
 
         const hash = await bcrypt.hash(password, 10)
 
         const user = await userModel.create({
-            username: String(username).trim(),
+            username: normalizedUsername,
             email: normalizedEmail,
             password: hash
         })
@@ -211,15 +221,18 @@ async function updateProfileController(req, res) {
         const nextEmail = email !== undefined ? String(email).trim().toLowerCase() : user.email
         const nextPhone = phone !== undefined ? String(phone).trim() : user.phone
 
-        if (nextEmail !== user.email) {
-            const emailConflict = await userModel.findOne({
+        if (nextUsername.toLowerCase() !== user.username.toLowerCase() || nextEmail !== user.email) {
+            const conflict = await userModel.findOne({
                 _id: { $ne: user._id },
-                email: nextEmail
+                $or: [
+                    { username: new RegExp(`^${escapeRegex(nextUsername)}$`, "i") },
+                    { email: nextEmail }
+                ]
             })
 
-            if (emailConflict) {
+            if (conflict) {
                 return res.status(400).json({
-                    message: "Email is already in use by another account"
+                    message: "Username or email is already in use by another account"
                 })
             }
         }
