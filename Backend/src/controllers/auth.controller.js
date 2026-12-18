@@ -33,46 +33,50 @@ function serializeUser(user) {
  * @access Public
  */
 async function registerUserController(req, res) {
+    try {
+        const { username, email, password } = req.body
 
-    const { username, email, password } = req.body
+        if (!username || !email || !password) {
+            return res.status(400).json({
+                message: "Please provide username, email and password"
+            })
+        }
 
-    if (!username || !email || !password) {
-        return res.status(400).json({
-            message: "Please provide username, email and password"
+        const normalizedEmail = String(email).trim().toLowerCase()
+        const isUserAlreadyExists = await userModel.findOne({ email: normalizedEmail })
+
+        if (isUserAlreadyExists) {
+            return res.status(400).json({
+                message: "Account already exists with this email address"
+            })
+        }
+
+        const hash = await bcrypt.hash(password, 10)
+
+        const user = await userModel.create({
+            username: String(username).trim(),
+            email: normalizedEmail,
+            password: hash
+        })
+
+        const token = jwt.sign(
+            { id: user._id, username: user.username },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        )
+
+        res.cookie("token", token, getCookieOptions())
+
+        res.status(201).json({
+            message: "User registered successfully",
+            user: serializeUser(user)
+        })
+    } catch (err) {
+        console.error("Failed to register user:", err)
+        res.status(500).json({
+            message: "Failed to register user"
         })
     }
-
-    const isUserAlreadyExists = await userModel.findOne({
-        $or: [ { username }, { email: email.toLowerCase() } ]
-    })
-
-    if (isUserAlreadyExists) {
-        return res.status(400).json({
-            message: "Account already exists with this email address or username"
-        })
-    }
-
-    const hash = await bcrypt.hash(password, 10)
-
-    const user = await userModel.create({
-        username,
-        email,
-        password: hash
-    })
-
-    const token = jwt.sign(
-        { id: user._id, username: user.username },
-        process.env.JWT_SECRET,
-        { expiresIn: "1d" }
-    )
-
-    res.cookie("token", token, getCookieOptions())
-
-    res.status(201).json({
-        message: "User registered successfully",
-        user: serializeUser(user)
-    })
-
 }
 
 
@@ -205,16 +209,30 @@ async function updateProfileController(req, res) {
 
         const nextUsername = username !== undefined ? String(username).trim() : user.username
         const nextEmail = email !== undefined ? String(email).trim().toLowerCase() : user.email
+        const nextPhone = phone !== undefined ? String(phone).trim() : user.phone
 
-        if (nextUsername !== user.username || nextEmail !== user.email) {
-            const conflict = await userModel.findOne({
+        if (nextEmail !== user.email) {
+            const emailConflict = await userModel.findOne({
                 _id: { $ne: user._id },
-                $or: [ { username: nextUsername }, { email: nextEmail } ]
+                email: nextEmail
             })
 
-            if (conflict) {
+            if (emailConflict) {
                 return res.status(400).json({
-                    message: "Username or email is already in use by another account"
+                    message: "Email is already in use by another account"
+                })
+            }
+        }
+
+        if (nextPhone && nextPhone !== user.phone) {
+            const phoneConflict = await userModel.findOne({
+                _id: { $ne: user._id },
+                phone: nextPhone
+            })
+
+            if (phoneConflict) {
+                return res.status(400).json({
+                    message: "Account already exists with this phone number"
                 })
             }
         }
